@@ -1,0 +1,37 @@
+#include "Policy.h"
+#include <memory>
+#include <cmath>
+#include <iostream>
+#include <string>
+int main(){
+ std::string mask;
+ while(std::cin>>mask){
+  if(mask.size()!=360)return 1;
+  for(int k=0;k<3;k++){
+   std::unique_ptr<Policy> policy(k==0?makeStock():k==1?makeV3():makeRA());
+   int c[10],r[10],h[10],last[10]{},parent=-1,lost=0,switches=0,first=-1;
+   std::string trace;
+   for(int t=270;t<420;t++){
+    for(int i=0;i<10;i++){
+     h[i]=0;c[i]=65535;r[i]=256;
+     if(i!=1 && i!=2 && i!=3 && i!=5 && i!=8)continue;
+     for(int j=1;j<=10;j++){
+      int s=t-j;
+      if(s<300 || s>=390 || mask[(i==1?0:180)+s-300]=='0'){
+       ++h[i];if(s>last[i])last[i]=s;
+      }
+     }
+     if(h[i] && t-last[i]<=3)c[i]=std::lround(1280.0/h[i]);
+    }
+    policy->observe(h,t-1);
+    int old=parent;parent=policy->choose(t*1000+288,c,r);
+    if(t<300)continue;
+    if(parent!=old){switches++;if(first<0)first=t;}
+    bool miss=parent<0 || (t<390 && mask[(parent==1?90:270)+t-300]=='1');
+    lost+=miss;trace+=char('A'+parent+1+(miss?12:0));
+   }
+   std::cout<<lost<<" "<<switches<<" "<<first<<" "<<trace<<" ";
+  }
+  std::cout<<"\n";
+ }
+}

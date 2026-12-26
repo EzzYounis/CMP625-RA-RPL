@@ -1,0 +1,28 @@
+#include "Policy.h"
+#include <memory>
+#include <cassert>
+#include <iostream>
+int main(){
+ for(int variant=0;variant<6;variant++){
+  std::unique_ptr<Policy> p(makeRA());
+  int h[10]{},c[10]{},r[10]{};
+  for(int k=0;k<10;k++){c[k]=65535;r[k]=256;}
+  auto step=[&](int ms){p->observe(h,ms/1000);return p->choose(ms,c,r);};
+  h[1]=h[2]=10;c[1]=c[2]=128;assert(step(10000)==1);
+  h[1]=8;c[1]=160;
+  if(variant==1){h[2]=9;c[2]=142;}
+  if(variant==2)r[2]=280;
+  if(variant==3){h[1]=9;c[1]=142;}
+  if(variant==4)c[2]=65535;
+  assert(step(11000)==1);
+  if(variant==5){h[1]=10;c[1]=128;assert(step(13000)==1);h[1]=8;c[1]=160;}
+  assert(step(15999)==1);
+  if(variant){assert(step(16000)==1);continue;}
+  assert(step(16000)==2 && p->accelerated());
+  h[2]=8;c[2]=160;h[1]=10;c[1]=128;
+  assert(step(17000)==2 && step(30999)==2 && step(31000)==1);
+  c[1]=65535;assert(step(32000)==2 && !p->accelerated());
+  c[2]=65535;assert(step(33000)==-1);
+ }
+ std::cout<<"RA checks passed\n";
+}

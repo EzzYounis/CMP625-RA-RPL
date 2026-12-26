@@ -1,0 +1,12 @@
+#include "Gate.h"
+#include <cassert>
+int main(){
+ for(int node=0;node<30;node++) for(int src=0;src<30;src++)
+ for(int t=299;t<=390;t++){
+  bool on=t>=300 && t<390;
+  assert(gateIndex(node,1,src,256,t+.9)==(on && node==22?(src==1?0:180)+t-300:-1));
+  assert(gateIndex(node,2,src,1,t+.1)==(on && src==22?(node==1?90:270)+t-300:-1));
+  assert(gateIndex(node,2,src,2,t+.1)==-1);
+ }
+ assert(gateIndex(22,1,1,0,300)==0 && gateIndex(22,1,1,0,390)==-1);
+}
